@@ -822,7 +822,7 @@ function finish(i) {
   };
 }
 
-// ประมาณการต่อเนื่อง 30/365 วัน ไม่ผูกกับเดือนที่ซื้อ
+// ประมาณการต่อเนื่อง 31/366 วัน ไม่ผูกกับเดือนที่ซื้อ
 function stats() {
   const cash=n=>n===null?'—':money(n);
   function reportRow(i) {
@@ -832,17 +832,17 @@ function stats() {
       return `<td>${quantityLabel(value.count)} ${i.pack}<small>${value.cost===null?'ไม่ระบุราคา':cash(value.cost)+' กีบ'}</small></td>`;
     };
     return `<tr><td><button data-act="detail" data-id="${i.id}">${escapeText(i.name)}</button>
-      <small>${duration(i)?fmt(duration(i),4)+' วัน/'+i.pack:'ยังไม่กำหนด'}${i.done!=null?' · ใช้จริง':''}</small></td>${cell(30)}${cell(365)}</tr>`;
+      <small>${duration(i)?fmt(duration(i),4)+' วัน/'+i.pack:'ยังไม่กำหนด'}${i.done!=null?' · ใช้จริง':''}</small></td>${cell(31)}${cell(366)}</tr>`;
   }
   function section(cat) {
     const rows=items.filter(i=>i.cat===cat);
     const missing=rows.filter(i=>!duration(i) || i.price===null);
-    const month=totals(rows,30),year=totals(rows,365);
+    const month=totals(rows,31),year=totals(rows,366);
     return `<section class="${cat?'food':''}">${sectionTitle(cat,rows.length)}
       ${!rows.length?'<p class="empty">ยังไม่มีรายการ</p>':`
         <div class="cols summary">
-          <div><span>ต่อเดือน · 30 วัน</span><strong>${cash(month)}</strong><span>กีบ</span></div>
-          <div><span>ต่อปี · 365 วัน</span><strong>${cash(year)}</strong><span>กีบ</span></div>
+          <div><span>ต่อเดือน · 31 วัน</span><strong>${cash(month)}</strong><span>กีบ</span></div>
+          <div><span>ต่อปี · 366 วัน</span><strong>${cash(year)}</strong><span>กีบ</span></div>
         </div>
         <div class="panel report"><table aria-label="ปริมาณและค่าใช้จ่าย${categories[cat]}">
         <thead><tr><th>สิ่งของ</th><th>ต่อเดือน</th><th>ต่อปี</th></tr></thead>
@@ -854,7 +854,7 @@ function stats() {
     ${demoNote()}<p class="muted" style="margin-top:12px">ประมาณการค่าใช้จ่ายและปริมาณ หากใช้ในอัตราเดิมทุกวัน</p>
     ${section(0)}${section(1)}
     <details style="margin-top:18px" class="panel"><summary>วิธีคำนวณ</summary>
-      <p>จำนวนที่ใช้ = 30 หรือ 365 วัน ÷ จำนวนวันที่ใช้ได้ต่อบรรจุภัณฑ์</p>
+      <p>จำนวนที่ใช้ = 31 หรือ 366 วัน ÷ จำนวนวันที่ใช้ได้ต่อบรรจุภัณฑ์</p>
       <p>ค่าใช้จ่าย = จำนวนที่ใช้ × ราคาต่อบรรจุภัณฑ์ คำนวณจากค่าจริงก่อนปัดเศษ เศษขวดหมายถึงส่วนที่ใช้ไป</p>
       <p>ถ้าระบุปริมาณต่อวัน ระบบใช้ปริมาณทั้งหมด ÷ ปริมาณที่ใช้ต่อวัน ระยะเวลาแบบมีเศษจะปัดขึ้นเฉพาะตอนหาวันหมด</p>
       <p>สินค้าที่ใช้หมดแล้วยังคงอยู่ในประมาณการโดยใช้ระยะเวลาจริงของรอบล่าสุด เมื่อเริ่มรอบใหม่จะนับเฉพาะรอบใหม่</p>
