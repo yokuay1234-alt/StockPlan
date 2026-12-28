@@ -275,6 +275,7 @@ function artwork(item) {
   const key = /ยาสีฟัน|toothpaste/.test(n) ? 'paste' : /เวย์|โปรตีน|whey|protein/.test(n) ? 'tub'
     : /โอ๊ต|oat|ข้าว/.test(n) ? 'oats' : /แชมพู|สบู่|shampoo|ครีม|น้ำยา/.test(n) ? 'pump' : item.cat ? 'oats':'box';
   const [soft,accent,svg] = drawings[key];
+  if(item.img?.startsWith('data:image/')) return {soft,accent,html:`<span class="tile"><img src="${item.img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>`};
   return {soft,accent,html:`<span class="tile"><svg aria-hidden="true" viewBox="0 0 56 56" stroke="#223e34" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></span>`};
 }
 
@@ -346,6 +347,7 @@ function useDevice() {
 
   try{localStorage.setItem('stockday.check','ok');localStorage.removeItem('stockday.check');items=JSON.parse(localStorage.getItem(storeName)||'[]');if(!Array.isArray(items))items=[];}
   catch{items=[];temporary=true;}
+  autoRenew();
   home();
 }
 function loadShelf() { useDevice(); }
@@ -646,6 +648,9 @@ function editor(original,renew=false) {
     <form id="entry">
       <section class="panel">
         <label>ชื่อสิ่งของ<input id="name" required maxlength="60" placeholder="เช่น แชมพู" value="${escapeText(i.name)}" autocomplete="off"></label>
+        <label>รูปสิ่งของ (ไม่บังคับ)<input id="photo" type="file" accept="image/*"></label>
+        <img id="photoPreview" alt="รูปที่เลือก" hidden style="width:96px;height:96px;object-fit:cover;border-radius:18px">
+        <button class="link" type="button" id="photoRemove" hidden>ลบรูป ใช้ไอคอนเดิม</button>
         <div><span class="label">หมวดหมู่</span><div class="tabs" id="category">
           ${categories.map((c,k)=>`<button type="button" data-cat="${k}" aria-pressed="${i.cat===k}">${icon(k?'cup':'bottle',19)} ${c}</button>`).join('')}
         </div></div>
@@ -681,6 +686,28 @@ function editor(original,renew=false) {
       <button type="submit" class="action primary">${original&&!renew?'บันทึกการแก้ไข':renew?'เริ่มรอบใหม่':'เพิ่มสิ่งของ'}</button>
     </form>`);
   const f=get('entry');
+  const showPhoto=()=>{
+    get('photoPreview').hidden=get('photoRemove').hidden=!i.img;
+    if(i.img)get('photoPreview').src=i.img;
+  };
+  // ตัดรูปเป็นสี่เหลี่ยมจัตุรัสและย่อ เพื่อไม่ให้เปลืองพื้นที่เก็บข้อมูล
+  get('photo').onchange=()=>{
+    const file=get('photo').files[0];
+    if(!file)return;
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'), m=Math.min(img.naturalWidth,img.naturalHeight);
+      c.width=c.height=200;
+      c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,200,200);
+      i.img=c.toDataURL('image/jpeg',0.8);
+      URL.revokeObjectURL(url);
+      showPhoto();
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);toast('เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่น');};
+    img.src=url;
+  };
+  get('photoRemove').onclick=()=>{delete i.img;get('photo').value='';showPhoto();};
+  showPhoto();
   const number=id=>id==='qty'||id==='rate'?decimalValue(id):get(id).valueAsNumber;
   for(const button of f.querySelectorAll('[data-decimal]')){
     button.onmousedown=e=>e.preventDefault();
@@ -925,6 +952,21 @@ document.addEventListener('click',async e=>{
   }
 });
 // ตรวจวันเมื่อกลับมาเปิดและระหว่างใช้งาน โดยไม่รีเซ็ตฟอร์มที่กำลังกรอก
+// ถึงวันคาดว่าหมด ให้เริ่มรอบใหม่เอง (ไม่บันทึกลงประวัติใช้จริง เพราะเป็นวันประมาณ)
+function autoRenew() {
+  const names=[];
+  items=items.map(i=>{
+    if(i.sample || i.done!=null) return i;
+    const x=schedule(i);
+    if(!x || !(x.span>0) || x.left>0) return i;
+    names.push(i.name);
+    return {...i, start:i.start+Math.floor((today()-i.start)/x.span)*x.span, sequence:(i.sequence||0)+1};
+  });
+  if(names.length) {
+    try{localStorage.setItem(storeName,JSON.stringify(items));}catch{temporary=true;}
+    setTimeout(()=>toast('เริ่มรอบใหม่แล้ว: '+names.join(', ')+' · อย่าลืมส่งไป Reminders'),300);
+  }
+}
 function checkDay() {
   if(sheet.open || view!=='home')return;
   const minute=Math.floor(Date.now()/60000);
@@ -933,6 +975,7 @@ function checkDay() {
   lastMinute=minute;
   if(!crossed&&lastDay===today())return;
   lastDay=today();
+  autoRenew();
   const y=window.scrollY;
   home();
   window.scrollTo(0,y);
