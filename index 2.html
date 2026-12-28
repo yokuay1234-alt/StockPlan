@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f2">
+
+
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Stockday • เตือนบน iPhone</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Stockday">
+<style>
+:root {
+  --ink:#203b32; --sub:#5b7066; --paper:#faf9f2; --green:#16634f;
+  --mint:#dff4e6; --lime:#b7ec88; --line:#dce4dc; --warn:#ac4524;
+  font:16px/1.5 "Noto Sans Thai","Thonburi","Leelawadee UI",system-ui,sans-serif;
+  color:var(--ink); background:var(--paper); color-scheme:light;
+}
+* {box-sizing:border-box}
+body {margin:0;background:radial-gradient(#556d4716 .9px,transparent 1.1px) 0 0/19px 19px;min-height:100vh}
+button,input,select {font:inherit;color:inherit;margin:0;min-width:0}
+button {border:0;cursor:pointer;padding:0;background:transparent;touch-action:manipulation;transition:transform .15s,background-color .15s}
+button:active {transform:scale(.97)}
+:focus-visible {outline:3px solid #27886a;outline-offset:3px}
+button:disabled {opacity:.5;cursor:default}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(22px,6.3vw,27px);line-height:1.4;letter-spacing:-.5px}
+h2 {font-size:20px}
+h3 {font-size:17px}
+svg {display:block;flex:none}
+small,.muted {font-size:13px;color:var(--sub)}
+[hidden] {display:none!important}
+main {margin:auto;width:min(100%,620px);padding:calc(17px + env(safe-area-inset-top)) 19px calc(36px + env(safe-area-inset-bottom))}
+main.home {padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+.bar,.row,.brand,.round,.badge,.sectionTitle,.line,.action,.link,.bubble,.tile {display:flex;align-items:center}
+.bar,.line {justify-content:space-between;gap:10px}
+.bar {min-height:46px;margin-bottom:18px}
+.row {gap:10px}
+.brand {font:900 25px/1.1 "Avenir Next",Arial,sans-serif;letter-spacing:-1.3px;gap:7px}
+.round,.tile,.bubble {justify-content:center;flex:none}
+.round {width:44px;height:44px;border:1.4px solid var(--ink);border-radius:50%;background:#fff;position:relative}
+.user {background:var(--lime);box-shadow:0 2px var(--ink)}
+.dot {position:absolute;right:2px;top:1px;width:12px;height:12px;background:#fc7548;border-radius:50%;border:2px solid white}
+.hero {position:relative;overflow:hidden;isolation:isolate;min-height:122px;background:#ffedac;border:1.5px solid var(--ink);border-radius:23px;padding:22px 0 20px 19px;display:flex;align-items:center;box-shadow:0 3px #203b32}
+.hero>div {max-width:61%}
+.hero p {margin-top:7px;display:flex;gap:5px;align-items:center;font-size:13px;font-weight:600}
+.heroArt {width:40%;max-width:165px;position:absolute;right:1%;bottom:0;height:100%;z-index:-1}
+.sectionTitle {gap:9px;margin:24px 0 10px 2px}
+.bubble {min-width:25px;height:25px;padding:0 7px;border-radius:10px;font:bold 14px Arial;background:#d9efdf;color:#265744}
+.food .bubble {background:#ffe3c4;color:#844321}
+.stack {display:grid;gap:11px}
+.panel,.item {background:#fff;border:1px solid #ccd7cd;border-radius:20px;box-shadow:0 3px 0 #223d3210}
+.item {width:100%;display:grid;text-align:left;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 14px}
+.item:hover,.round:hover {border-color:var(--green);box-shadow:0 3px 0 #234d3926}
+.tile {height:58px;width:58px;border-radius:18px;background:var(--soft)}
+.tile svg {width:54px;height:54px}
+.item b {display:block;font-size:18px;overflow-wrap:anywhere}
+.item small {display:block;margin-top:3px}
+.status {text-align:right;font-size:14px;white-space:nowrap}
+.status strong {font:800 23px/1.1 system-ui;color:var(--green)}
+.track {background:#edf1ed;height:6px;border-radius:6px;overflow:hidden;display:block;margin:6px 0 7px;width:100%}
+.track i {display:block;background:var(--accent);height:100%;border-radius:inherit}
+.remind {display:flex;gap:4px;justify-content:flex-end;align-items:center;font-size:12px;color:var(--sub)}
+.badge {display:inline-flex;border-radius:20px;background:#f3f3ed;color:var(--sub);padding:5px 11px;font-size:13px;gap:5px}
+.urgent {background:#fff9ed;border-color:#ec9a65}
+.urgent .status strong,.urgent .status,.urgent .remind,.danger {color:var(--warn)}
+.urgent .track i {background:#f78852}
+.footer {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px;color:var(--sub);font-size:13px}
+.link {font-weight:600;color:var(--green);gap:6px;min-height:40px;justify-content:center;text-decoration:underline;text-underline-offset:4px}
+.dock {position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;padding:16px 0 calc(19px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 65%);pointer-events:none}
+.plus {pointer-events:auto;width:68px;height:68px;border-radius:50%;border:2px solid var(--ink);background:var(--lime);box-shadow:0 4px var(--ink),0 7px 16px #243d3022;display:grid;place-items:center}
+.plus:hover {background:#a6e973;transform:translateY(-2px)}
+.plus:active {transform:translateY(2px)}
+.panel {padding:17px}
+.action {padding:11px 14px;min-height:49px;justify-content:center;gap:6px;font-weight:700;border:1.3px solid var(--ink);border-radius:15px;background:#fff;width:100%}
+.primary {background:var(--lime);box-shadow:0 3px var(--ink)}
+.action.danger {color:#a9331b;border-color:#e9ac94;background:#fff5ef}
+form,.flow {display:grid;gap:17px}
+form .panel {display:grid;gap:16px}
+label,.label {display:block;font-size:14px;font-weight:600}
+input,select {display:block;width:100%;border:1px solid #b9c9bf;border-radius:12px;background:white;padding:10px 11px;min-height:47px;font-size:16px;font-weight:400;line-height:1.45;margin-top:6px}
+input[type=date] {-webkit-appearance:none;max-width:100%;text-align:left}
+input:focus,select:focus {outline:2px solid #31966d;outline-offset:0}
+input::placeholder {color:#809189}
+.cols {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.join {display:grid;grid-template-columns:minmax(0,1fr) 47%;gap:5px}
+.join select {padding-left:5px;padding-right:0}
+.tabs {display:flex;border-radius:14px;background:#eff2eb;padding:4px;gap:4px;margin-top:7px}
+.tabs button {flex:1;display:flex;gap:5px;justify-content:center;align-items:center;font-size:14px;font-weight:600;padding:8px 2px;border-radius:11px;min-height:40px}
+.tabs button[aria-pressed=true] {background:var(--green);color:white;box-shadow:0 2px 3px #19352916}
+.note {padding:12px 14px;border-radius:14px;background:#e4f3e5;font-size:14px;overflow-wrap:anywhere}
+.amber {background:#fff0cf}
+.note b {display:block}
+.notice {margin-top:15px;width:100%;text-align:left;overflow-wrap:anywhere}
+#toast {position:fixed;z-index:20;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90%;width:max-content;border-radius:18px;text-align:center;background:var(--ink);color:#fff;padding:12px 20px;font-size:14px;box-shadow:0 5px 22px #13291d32;pointer-events:none}
+dialog {border:1.5px solid var(--ink);border-radius:23px;box-shadow:0 4px var(--ink);padding:20px;color:var(--ink);width:min(410px,calc(100% - 28px));max-height:90dvh;overflow:auto;overflow-wrap:anywhere}
+dialog::backdrop {background:#13291f67;backdrop-filter:blur(4px)}
+dialog .bar {margin-bottom:15px}
+dialog .bar .round {height:38px;width:38px;border:1px solid var(--line)}
+dl {margin:0;font-size:14px}
+dl .line {padding:9px 0;border-bottom:1px solid var(--line)}
+dt {color:var(--sub)}
+dd {margin:0;font-weight:600;text-align:right}
+.summary {border:1px solid var(--ink);border-radius:17px;padding:14px;gap:5px;background:#dff2dc;box-shadow:0 2px var(--ink)}
+.food .summary {background:#ffe4c1}
+.summary>div+div {border-left:1px solid #203b3240;padding-left:13px}
+.summary strong {display:block;font:800 clamp(17px,4.7vw,22px)/1.45 system-ui;letter-spacing:-.6px;overflow-wrap:anywhere}
+.summary span {font-size:13px}
+table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;text-align:right}
+th {font-size:13px;color:var(--sub);font-weight:500}
+td,th {padding:10px 2px;vertical-align:top;overflow-wrap:anywhere}
+td {border-top:1px solid var(--line)}
+td:first-child,th:first-child {text-align:left;width:36%}
+td small {display:block;font-size:12px}
+.report {padding:4px 12px;margin-top:11px}
+.report button {text-align:left;color:var(--green);font-weight:700;overflow-wrap:anywhere}
+.report button:hover {text-decoration:underline}
+details {font-size:14px;color:var(--sub)}
+summary {cursor:pointer;font-weight:600;color:var(--green);padding:9px 0}
+details p+p {margin-top:7px}
+.empty {text-align:center;color:var(--sub);padding:18px;font-size:14px;border:1px dashed #aabdad;border-radius:16px}
+.archive {text-align:left;padding:10px 0;width:100%;overflow-wrap:anywhere;border-top:1px solid var(--line)}
+@media(max-width:370px) {
+ main {padding-left:12px;padding-right:12px}
+ .item {padding:13px 10px;gap:8px;grid-template-columns:48px minmax(0,1fr) auto}
+ .tile,.tile svg {width:48px;height:48px}
+ .hero {padding-left:13px;min-height:104px}
+ .heroArt {width:36%;right:0}
+ .hero p,.tabs button,.remind {font-size:12px}
+ .panel {padding:12px}
+ .cols {gap:8px}
+ .report {padding:4px 8px}
+ .summary {padding:11px}
+ .item b {font-size:16px}
+}
+@media(min-width:560px) {
+ .hero {padding-left:27px;min-height:139px}
+ .heroArt {right:6%}
+ .item {padding:17px 21px;gap:17px}
+ .status {min-width:148px}
+ .hero h1 {font-size:30px}
+ .hero p {font-size:15px}
+}
+@media(prefers-reduced-motion:reduce) {button {transition:none}}
+
+a.action {text-decoration:none}
+#saving {position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:9px 14px;z-index:9;border-radius:15px}
+.saveError {margin:12px 0}
+select {appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23203b32' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center}
+.join select{padding-right:25px}
+.intro {text-align:center;margin-top:25px;padding:24px 15px;display:grid;gap:10px}
+.intro .link{font-size:14px}
+.hero>div {max-width:60%}
+.intro h2 {font-size:19px}
+.sampleBar {margin-top:16px;padding:8px 12px}
+.sampleBar button{font-size:14px}
+.item .remind{font-size:13px}
+@media (max-width:370px){.item .remind{font-size:12px}}
+.guide {background:#f3f6ef;border-radius:15px;padding:4px 12px}
+.guide ol {padding-left:21px;margin:8px 0}
+.guide li {margin:7px 0}
+.guide p:last-child {padding-bottom:10px}
+#clock {width:100%;min-width:0;-webkit-appearance:none}
+.testButton {width:100%;margin:14px auto 0;min-height:44px}
+.action, .link {text-align:center;white-space:normal}
+dialog {overscroll-behavior:contain;max-height:88vh;max-height:88dvh}
+.decimalField{display:flex;align-items:stretch;gap:6px;min-width:0;margin-top:6px}
+.decimalField input{flex:1;min-width:0;margin:0}
+.decimalField button{flex:none;min-width:44px;min-height:46px;border:1px solid #95b6a7;border-radius:12px;background:var(--mint);color:var(--green);font-weight:700;padding:0 10px}
+.decimalField button span{font:900 24px/1 system-ui;vertical-align:3px}
+.decimalField button:active{background:var(--lime)}
+.decimalField input[aria-invalid=true]{border-color:var(--warn)}
+.join{grid-template-columns:minmax(0,1fr) minmax(78px,35%)}
+</style>
+</head>
+<body>
+<main id="app"><h1>Stockday</h1><p>ตัวดูไฟล์นี้ยังไม่รัน JavaScript หากปุ่มไม่ปรากฏ ให้เปิดไฟล์ใน Chrome หรือ Edge บนคอมพิวเตอร์ แล้วส่งไฟล์ .ics ที่ได้ไปเปิดใน Mail บน iPhone</p></main>
+<div id="saving" role="status" hidden>กำลังบันทึก…</div>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+// Stockday • ไฟล์ออฟไลน์สำหรับส่งวันเตือนให้ปฏิทินหรือคำสั่งลัดบน iPhone
+const app = document.getElementById('app');
+const sheet = document.getElementById('sheet');
+const get = id => document.getElementById(id);
+const escapeText = value => String(value).replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[c]);
+const icons = {
+  bell:'<path d="M5 10a7 7 0 0 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7zM10 20q2 3 4 0"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/>',
+  back:'<path d="m14 5-7 7 7 7M8 12h13"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  plus:'<path d="M12 3v18M3 12h18"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  arrow:'<path d="m9 5 7 7-7 7"/>',
+  bottle:'<path d="M6 9h12v11q0 2-2 2H8q-2 0-2-2zM9 9V6h6v3M12 6V2m-3 0h8l2 2M6 13h12"/>',
+  cup:'<path d="M5 7h14l-2 15H7zM3 7h18M12 7l2-5h4M6 12h12"/>'
+};
+function icon(key,size=22) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[key]}</svg>`;
+}
+const logo = `<svg aria-hidden="true" width="34" height="38" viewBox="0 0 36 40" stroke="#203b32" stroke-width="2.2" stroke-linecap="round">
+  <path d="M11 14V9a7 7 0 0 1 14 0v5" fill="none"/>
+  <path d="M5 11Q5 9 8 9h20q3 0 3 3l2 20q0 5-5 5H8q-5 0-5-5z" fill="#b7ec88"/>
+  <path d="M12 19v2m12-2v2m-10 5q4 5 8 0" fill="none"/></svg>`;
+// ภาพประกอบวาดด้วย SVG ในไฟล์เดียว
+const heroArt = `<svg class="heroArt" aria-hidden="true" viewBox="0 0 158 130" fill="none" stroke="#203b32" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1">
+  <ellipse cx="84" cy="116" rx="58" ry="6" fill="#e5bb64" stroke="none"/>
+  <path d="M20 30v14m-7-7h14m111 12v12m-6-6h12M11 83v8m-4-4h8"/>
+  <path fill="#fffef6" d="M117 9q1 9 8 10-7 1-8 10-2-9-9-10 7-1 9-10z"/>
+  <g transform="rotate(-15 49 60)">
+    <path d="M43 40V28h15M36 28h20q6 0 6 6" stroke-width="4"/>
+    <path fill="#5dbb99" d="M36 46V35h15v11"/>
+    <rect x="25" y="42" width="37" height="50" rx="10" fill="#8dddbb"/>
+    <path d="M32 56V51q0-3 4-3" stroke="white" stroke-width="3"/>
+    <circle cx="43" cy="65" r="10" fill="#fffadf"/>
+    <path d="M39 69q-3-9 9-9 0 11-9 9zm0 0 5-5"/>
+  </g>
+  <g transform="rotate(6 87 49)">
+    <path fill="#fffdf7" d="M64 83V38l9-15v-7h25v8l9 13v46z"/>
+    <path fill="#feb28b" d="M64 38h43v43H64zM73 16h25v8H73z"/>
+    <path fill="#f18462" d="M98 24 87 38v41h20V38z"/>
+    <path d="M73 24h25m-11 14h20"/>
+    <circle cx="76" cy="53" r="7" fill="#fff8da"/>
+    <path d="M71 65h10"/>
+  </g>
+  <path fill="#8bc96c" d="M107 74q-12-29 6-37 9 14-6 37zm2-2q3-25 23-25 1 21-23 25z"/>
+  <path d="m109 70 13-14m-14 12 4-20"/>
+  <path d="M25 74h107l-11 34q-2 7-10 7H45q-7 0-9-7z" fill="#64bf95"/>
+  <path d="M25 74h99l-10 33q-2 8-11 8H45q-7 0-9-7z" fill="#a4e797"/>
+  <rect x="20" y="66" width="116" height="12" rx="6" fill="#62b98f"/>
+  <rect x="20" y="66" width="108" height="12" rx="6" fill="#baf4a7"/>
+  <path d="M35 72h23" stroke="white" stroke-width="3.2"/>
+  <path d="M57 91v4m33-4v4" stroke-width="4"/>
+  <path d="M67 98q6 9 13 0" stroke-width="2.8"/>
+  <path d="M48 99h7m37 0h7" stroke="#fa9480" stroke-width="5"/>
+  <path d="m139 86 8-6m-7 13 9 2"/>
+</svg>`;
+const drawings = {
+  pump:['#daf4e7','#53b88b',`
+    <path d="M28 14V6h11l3 3M23 6h8" stroke-width="3"/>
+    <path fill="#40967e" d="M22 19v-7h12v7"/>
+    <rect x="15" y="17" width="26" height="34" rx="7" fill="#85d9b2"/>
+    <path d="M20 26v-3l2-1" stroke="white" stroke-width="2.5"/>
+    <path fill="#fff9db" d="M15 28h26v15H15z"/>
+    <path d="M24 39q-1-8 9-8 0 10-9 8zm0 0 5-5" fill="#74ce9a"/>
+    <circle cx="43" cy="21" r="4" fill="white"/><circle cx="48" cy="12" r="2" fill="white"/>`],
+  tub:['#ede6ff','#a68be5',`
+    <path d="M16 15h24v4q5 2 5 7v20q0 5-6 5H17q-6 0-6-5V26q0-5 5-7z" fill="#b49beb"/>
+    <rect x="13" y="8" width="30" height="10" rx="3" fill="#63518c"/>
+    <path d="M18 11v4m5-4v4m5-4v4m5-4v4m5-4v4" stroke="#d5c3ff"/>
+    <path d="M11 27h34v17H11z" fill="#fffdf6"/>
+    <path d="m30 24-11 13h8l-2 9 12-14h-8z" fill="#ffd469"/>`],
+  oats:['#ffead1','#eea657',`
+    <path d="M12 7h32l-2 7 3 31 1 5H10l2-6 2-30z" fill="#ffbb71"/>
+    <path d="M14 14h28M12 44h31"/>
+    <path fill="#fff2cb" d="M11 39q16 6 33 0l-1-18q-15-6-30 0z"/>
+    <path d="M27 38q1-9 5-15m-3 7q-7-2-5-8 6 3 5 8zm-2 5q-6-1-6-6 5 1 6 6zm3-6q1-6 7-5-1 6-7 5zm-2 6q3-6 8-4-2 6-8 4z" fill="#ffbc5b" stroke-width="1.4"/>`],
+  paste:['#ddecff','#76a6d3',`
+    <g transform="rotate(19 28 28)"><path d="M16 6h24l-4 34-4 4h-8l-4-4z" fill="#fff"/><path d="m18 17 21-6-2 19-17 7z" fill="#8bcdf4"/>
+    <path d="M22 43h12v8H22z" fill="#528aa6"/><path d="M17 10h22M24 27l8-4" /></g>`],
+  box:['#dfefe6','#5eb389',`
+    <path d="M7 18 28 8l21 10v22L28 51 7 40z" fill="#ffcf8b"/>
+    <path d="M7 18 28 29l21-11-21-10z" fill="#ffe5ae"/><path d="M28 29v22"/>
+    <path d="M15 22 36 12l6 3-20 11v9l-7-4z" fill="#fff7dc"/>`]
+};
+function artwork(item) {
+  const n = item.name.toLowerCase();
+  const key = /ยาสีฟัน|toothpaste/.test(n) ? 'paste' : /เวย์|โปรตีน|whey|protein/.test(n) ? 'tub'
+    : /โอ๊ต|oat|ข้าว/.test(n) ? 'oats' : /แชมพู|สบู่|shampoo|ครีม|น้ำยา/.test(n) ? 'pump' : item.cat ? 'oats':'box';
+  const [soft,accent,svg] = drawings[key];
+  return {soft,accent,html:`<span class="tile"><svg aria-hidden="true" viewBox="0 0 56 56" stroke="#223e34" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></span>`};
+}
+
+// เก็บวันที่เป็นเลขวันตามปฏิทินลาว ป้องกันเศษชั่วโมงกระทบการนับวัน
+const DAY = 86400000;
+const today = () => Math.floor((Date.now() + 7*3600000) / DAY);
+const iso = day => new Date(day * DAY).toISOString().slice(0,10);
+const parseDay = value => Date.parse(value + 'T00:00:00Z') / DAY;
+const thaiDate = new Intl.DateTimeFormat('th-TH-u-ca-gregory',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const dateLabel = day => thaiDate.format(new Date(day*DAY));
+const fmt = (n, digits=2) => n.toLocaleString('en-US',{maximumFractionDigits:digits});
+const quantityLabel = n => n>0 && n<0.005 ? '<0.01' : fmt(n);
+const money = n => fmt(n,0);
+const categories = ['อุปโภค','บริโภค'];
+const packs = ['ขวด','หลอด','กระปุก','ถุง','กล่อง','ซอง','กระป๋อง','แพ็ก','ก้อน','ชิ้น','ม้วน','ถัง','แผง','ถ้วย'];
+const units = ['มล.','ลิตร','กรัม','กก.','ชิ้น','เม็ด','แผ่น','สกู๊ป','ครั้ง','ม้วน','ซอง','คู่',...packs.filter(p=>!['ชิ้น','ซอง','ม้วน'].includes(p))];
+function sampleItems() {
+  const d = today();
+  const base = {sample:true,done:null,history:[],rate:null,days:null};
+  return [
+    {...base,id:uid(),name:'แชมพู',cat:0,pack:'ขวด',qty:450,unit:'มล.',price:60000,start:d-15,mode:'days',days:30,lead:2},
+    {...base,id:uid(),name:'เวย์',cat:1,pack:'กระปุก',qty:1800,unit:'กรัม',price:1200000,start:d-11,mode:'rate',rate:30,lead:1},
+    {...base,id:uid(),name:'ข้าวโอ๊ต',cat:1,pack:'ถุง',qty:1000,unit:'กรัม',price:85000,start:d,mode:'unknown',lead:3}
+  ];
+}
+
+const uid = () => crypto.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+  const n=crypto.getRandomValues(new Uint8Array(1))[0]%16;
+  return (c==='x'?n:(n&3)|8).toString(16);
+});
+const storeName='stockday.personal.v2';
+let items=[],temporary=false,busy=false,example=false;
+let remoteError='';
+const findItem = id => items.find(i=>i.id===id);
+function setBusy(flag){
+  busy=flag;
+  document.body.toggleAttribute('aria-busy',flag);
+  get('saving').hidden=!flag;
+  if(sheet.open)sheet.toggleAttribute('inert',flag);
+  app.toggleAttribute('inert',flag);
+}
+async function change(i,remove=false) {
+  if(busy)return false;
+  setBusy(true);
+  try{
+    const saved=i;
+    const next=items.filter(x=>x.id!==i.id && (!x.sample || i.sample));
+    if(!remove)next.push(saved);
+    if(!i.sample) {
+      try{localStorage.setItem(storeName,JSON.stringify(next));}catch{temporary=true;}
+    }
+    items=next;
+    if(!i.sample)example=false;
+    remoteError='';
+    return true;
+  }catch(e){
+    remoteError=e.message;
+    const host=sheet.open?sheet:app;
+    host.querySelector('.saveError')?.remove();
+    const warning=document.createElement('p');
+    warning.className='saveError note amber';
+    warning.textContent='ยังไม่ยืนยันการบันทึก · '+e.message;
+    host.prepend(warning);
+    warning.scrollIntoView({block:'center'});
+    return false;
+  }finally{setBusy(false);}
+}
+function useDevice() {
+
+  try{localStorage.setItem('stockday.check','ok');localStorage.removeItem('stockday.check');items=JSON.parse(localStorage.getItem(storeName)||'[]');if(!Array.isArray(items))items=[];}
+  catch{items=[];temporary=true;}
+  autoRenew();
+  home();
+}
+function loadShelf() { useDevice(); }
+// A local HTML document can prepare events. Calendar or a user-installed shortcut imports them.
+const timeOf = i=> /^([01]\d|2[0-3]):[0-5]\d$/.test(i.time)?i.time:'08:00';
+const localISO = date=>new Date(+date+7*3600000).toISOString().slice(0,19)+'+07:00';
+const atTime = (day,clock)=>new Date(iso(day)+'T'+clock+':00+07:00');
+const displayTime = date=>dateLabel(Math.floor((+date+7*3600000)/DAY))+' · '+localISO(date).slice(11,16)+' น.';
+function eventFor(i) {
+  if(!i||i.sample||i.done!=null)return null;
+  const s=schedule(i);
+  if(!s)return null;
+  const when=atTime(s.alert,timeOf(i));
+  const title='เช็ก '+i.name+(s.alert===s.end?' วันนี้อาจหมดแล้ว':' ใกล้หมดแล้ว');
+  return {when,title,description:'คาดว่าจะหมด '+dateLabel(s.end)+' · Stockday',
+    uid:i.id+'-'+i.start+'@stockday',sequence:i.sequence||0};
+}
+function testEvent(){
+  return {when:new Date(Date.now()+5*60000),title:'ทดสอบแจ้งเตือน Stockday',
+    description:'ถ้าคุณเห็นการแจ้งเตือนนี้ การทดสอบสำเร็จแล้ว',uid:uid()+'@stockday',sequence:0};
+}
+const stamp=date=>date.toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
+const calEscape=s=>s.replace(/\\/g,'\\\\').replace(/\r\n|\n|\r/g,'\\n').replace(/[,;]/g,c=>'\\'+c);
+// Fold iCalendar content lines at 75 UTF-8 octets, without splitting Thai characters.
+function foldLine(line){
+  let out='',bytes=0;
+  const encoder=new TextEncoder();
+  for(const ch of line){
+    const n=encoder.encode(ch).length;
+    if(bytes+n>75){out+='\r\n ';bytes=1;}
+    out+=ch;bytes+=n;
+  }
+  return out;
+}
+function calendarText(events) {
+  if(!events.length)throw Error('ไม่มีรายการ');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stockday//Calendar TH//EN','CALSCALE:GREGORIAN'];
+  for(const e of events){
+    lines.push('BEGIN:VEVENT','UID:'+e.uid,'SEQUENCE:'+e.sequence,'DTSTAMP:'+stamp(new Date()),
+      'DTSTART:'+stamp(e.when),'DTEND:'+stamp(new Date(+e.when+600000)),
+      'SUMMARY:'+calEscape(e.title),'DESCRIPTION:'+calEscape(e.description),'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:'+calEscape(e.title),
+      'END:VALARM','END:VEVENT');
+  }
+  lines.push('END:VCALENDAR','');
+  return lines.map(foldLine).join('\r\n');
+}
+function shortcutURI(e){
+  const text=e.title.replace(/[\r\n]+/g,' ')+'\n'+localISO(e.when);
+  return 'shortcuts://run-shortcut?name=Stockday&input=text&text='+encodeURIComponent(text);
+}
+function shortcutGuide() {
+  return `<details class="guide"><summary>ตั้งค่า Reminders ครั้งแรก</summary>
+    <p>เปิดแอปคำสั่งลัด (Shortcuts) แตะ + แล้วตั้งชื่อคำสั่งลัดว่า <b>Stockday</b> ให้ตรงกัน จากนั้นเพิ่มการทำงานตามลำดับ</p>
+    <ol>
+      <li><b>Split Text</b> เลือก Shortcut Input และแยกตามบรรทัดใหม่ (New Lines)</li>
+      <li><b>Get Item from List</b> เลือก First Item จากผลลัพธ์ของข้อ 1 สำหรับชื่อเรื่อง</li>
+      <li><b>Get Item from List</b> เลือก Last Item จากผลลัพธ์ของข้อ 1 สำหรับวันและเวลา</li>
+      <li><b>Get Dates from Input</b> ใช้ผลลัพธ์ข้อ 3 แล้วเลือกวันแรกหากมีหลายค่า</li>
+      <li><b>Add New Reminder</b> ใช้ชื่อเรื่องจากข้อ 2 และเลือกรายการที่ต้องการ เปิด Alert เลือก At Time แล้วใช้วันที่จากข้อ 4</li>
+    </ol>
+    <p>บันทึกแล้วกลับมาแตะ “ส่งไป Reminders” อนุญาตเมื่อ iPhone ถาม ตรวจวันและเวลาในแอปเตือนความจำ หากตัวดูไฟล์ไม่เปิดลิงก์คำสั่งลัด ให้ใช้ปฏิทินแทน</p>
+  </details>`;
+}
+let pendingEvents=[];
+function futureItems(){
+  return items.map(eventFor).filter(e=>e && +e.when>Date.now()).sort((a,b)=>a.when-b.when);
+}
+function transfer(events,heading='ส่งวันเตือนไปยัง iPhone',changed=false){
+  const future=events.filter(e=>e&&+e.when>Date.now());
+  if(!future.length){modal('เลยเวลาเตือนแล้ว','<p>แก้เวลาเตือนหรือจำนวนวันล่วงหน้า แล้วลองอีกครั้ง</p>');return;}
+  pendingEvents=future;
+  const one=future.length===1, e=future[0];
+  const url='data:text/calendar;charset=utf-8,'+encodeURIComponent(calendarText(future));
+  const filename='Stockday-'+(one?localISO(e.when).slice(0,10):'All')+'.ics';
+  modal(heading,`
+    ${temporary?'<p class="note amber">เก็บได้ชั่วคราวในหน้านี้ กรุณาส่งออกก่อนปิด</p>':''}
+    <div class="note"><b>${one?escapeText(e.title):future.length+' รายการที่ยังไม่ถึงเวลาเตือน'}</b>
+      ${one?displayTime(e.when)+' เวลาลาว':`<details><summary>ดูรายการที่จะส่งออก</summary>${future.map(x=>'<p>'+escapeText(x.title)+'<br>'+displayTime(x.when)+'</p>').join('')}</details>`}
+    </div>
+    ${changed?'<p class="note amber">หากเคยตั้งเตือนรอบนี้ไว้ ให้ลบรายการเก่าใน iPhone ก่อนเพิ่มใหม่</p>':''}
+    <div class="stack">
+      <button class="action primary" data-act="shareCal">${icon('bell',20)} เพิ่มในปฏิทิน</button>
+      <p class="muted">เปิดไฟล์ .ics เลือกเพิ่มลงปฏิทิน แล้วตรวจว่าเปิดการเตือนเมื่อเริ่มกิจกรรม หากไม่มีเมนูปฏิทิน ให้ส่งไฟล์ถึงตัวเองแล้วเปิดจากแอป Mail บน iPhone</p>
+      <a class="link" id="downloadICS" download="${filename}" href="${url}">ดาวน์โหลดไฟล์ .ics</a>
+      <p id="shareResult" class="note amber" role="status" hidden></p>
+    </div>
+    ${one?`<div class="stack"><a class="action" id="runShortcut" href="${escapeText(shortcutURI(e))}">ส่งไป Reminders</a>
+       <p class="muted">ต้องมีคำสั่งลัดชื่อ Stockday ก่อน กรุณาเลือกเพียงวิธีเดียวเพื่อหลีกเลี่ยงการเตือนซ้ำ</p>
+       ${shortcutGuide()}</div>`:''}
+    <button class="link" data-act="close">กลับไปที่รายการ</button>`);
+  get('downloadICS').onclick=ev=>{
+    if(pendingEvents.some(x=>+x.when<=Date.now())){ev.preventDefault();resultText('เลยเวลาแล้ว กรุณาเลือกวันเตือนใหม่');return;}
+    resultText('เมื่อได้ไฟล์แล้ว กรุณานำเข้าในปฏิทินและตรวจเวลาเตือน');
+  };
+  if(one)get('runShortcut').onclick=ev=>{
+    if(+e.when<=Date.now()){ev.preventDefault();resultText('เลยเวลาเตือนแล้ว กรุณาตั้งเวลาใหม่');return;}
+    resultText('ตรวจรายการใน Reminders ถ้าคำสั่งลัดไม่เปิด ให้ดูวิธีตั้งค่าด้านล่างหรือใช้ปฏิทิน');
+  };
+}
+function resultText(s) {
+  const p=get('shareResult');
+  if(p){p.textContent=s;p.hidden=false;}
+}
+async function shareCalendar(){
+  const link=get('downloadICS');
+  if(!link||!pendingEvents.length)return;
+  if(pendingEvents.some(x=>+x.when<=Date.now())){resultText('เลยเวลาแล้ว กรุณาเลือกวันเตือนใหม่');return;}
+  try {
+    const file=new File([calendarText(pendingEvents)],link.download,{type:'text/calendar'});
+    if(navigator.share && navigator.canShare?.({files:[file]})){
+      await navigator.share({files:[file]});
+      resultText('โปรดตรวจว่าได้เพิ่มกิจกรรมและเปิดการเตือนในปฏิทินแล้ว');
+      return;
+    }
+    const url=URL.createObjectURL(file);
+    const a=document.createElement('a');
+    a.href=url;a.download=link.download;
+    sheet.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    resultText('เปิดไฟล์ .ics ที่ดาวน์โหลดแล้วเพิ่มในปฏิทิน หากไฟล์ไม่เปิด ให้ลองลิงก์ดาวน์โหลดด้านบน');
+  }catch(err){
+    if(err.name!=='AbortError')resultText('ตัวดูไฟล์นี้เปิดเมนูแชร์ไม่ได้ ลองกด “ดาวน์โหลดไฟล์ .ics” หรือเปิดไฟล์ HTML ในเบราว์เซอร์บนคอมพิวเตอร์');
+  }
+}
+function pushPanel(){
+  const n=futureItems().length;
+  return `<div class="stack">
+    ${n>1?`<button class="action primary" data-act="allCal">ส่งออกปฏิทินรวม ${n} รายการ</button><small>เฉพาะวันเตือนในอนาคต หากเคยเพิ่มบางรายการ ให้เลือกส่งแยกชิ้นเพื่อไม่ให้ซ้ำ</small>`:''}
+    <button class="action" data-act="test5">ทดสอบเตือนในอีก 5 นาที</button>
+    <p class="muted">ส่งวันเตือนให้แอปบน iPhone เพียงครั้งเดียว เมื่อแก้ไข ลบ หรือใช้หมด ให้แก้กิจกรรมเดิมใน iPhone ด้วย</p>
+    ${shortcutGuide()}
+  </div>`;
+}
+function calendarLink(i) {
+  const e=eventFor(i);
+  if(!e)return '';
+  if(+e.when<=Date.now())return '<p class="note amber">เลยเวลาเตือนแล้ว หากต้องการตั้งใหม่ ให้แก้ไขวันหรือเวลา</p>';
+  return `<button class="action" data-act="send" data-id="${i.id}">${icon('bell',20)} ส่งไปปฏิทินหรือ Reminders</button>`;
+}
+// แบบจำลองการใช้งาน หนึ่งรายการแทนสินค้าหนึ่งชนิด ราคาและปริมาณต่อบรรจุภัณฑ์
+// ใช้ค่าเต็มก่อนปัดเศษเฉพาะวันที่และตัวเลขที่แสดง
+function duration(item) {
+  if(item.done != null) return item.done - item.start + 1;
+  if(item.mode==='rate') return item.qty / item.rate;
+  if(item.mode==='days') return item.days;
+  return null;
+}
+function schedule(item, day=today()) {
+  const days = duration(item);
+  if(days===null) return null;
+  const span = Math.ceil(Number(days.toPrecision(14)));
+  const end = item.start + span;
+  const alert = Math.max(item.start, end - item.lead);
+  return {span,end,alert,left:end-day,due:(day> alert || (day===alert && +atTime(alert,timeOf(item))<=Date.now())) && item.done==null};
+}
+function forecast(item, period) {
+  const days = duration(item);
+  if(!days) return null;
+  const count = period/days;
+  return {count,cost:item.price===null ? null : count*item.price};
+}
+// เรียนรู้จากรอบที่ยืนยันแล้วเท่านั้น เทียบปริมาณเมื่อเปลี่ยนขนาดบรรจุ
+function estimate(history,qty,unit) {
+  const matches = history.filter(h=>h.unit===unit);
+  if(!matches.length || !(qty>0)) return null;
+  const days = matches.reduce((s,h)=>s+h.days,0);
+  const total = matches.reduce((s,h)=>s+h.qty,0);
+  return {rounds:matches.length,rate:total/days,days:days*qty/total};
+}
+function totals(rows,period) {
+  const priced = rows.map(i=>forecast(i,period)).filter(r=>r && r.cost!==null);
+  return priced.length ? priced.reduce((n,r)=>n+r.cost,0) : null;
+}
+function statusText(s) {
+  if(!s) return 'ยังไม่กำหนด';
+  if(s.left===0) return 'คาดว่าหมดวันนี้';
+  if(s.left<0) return 'เลยกำหนด '+fmt(-s.left)+' วัน';
+  return 'เหลือ '+fmt(s.left)+' วัน';
+}
+
+let view='home', messageTimer, lastDay=today(), lastMinute=Math.floor(Date.now()/60000);
+function toast(text) {
+  get('toast').textContent=text;
+  get('toast').hidden=false;
+  clearTimeout(messageTimer);
+  messageTimer=setTimeout(()=>get('toast').hidden=true,3200);
+}
+function renderPage(name,html) {
+  sheet.close();
+  get('toast').hidden=true;
+  view=name;
+  app.className=name;
+  app.innerHTML=html;
+  window.scrollTo(0,0);
+}
+function modal(title,body) {
+  sheet.innerHTML=`<div class="bar"><h2 id="sheetTitle">${escapeText(title)}</h2>
+    <button class="round" aria-label="ปิด" data-act="close">${icon('close')}</button></div>
+    <div class="flow">${body}</div>`;
+  if(!sheet.open) sheet.showModal();
+  sheet.scrollTop=0;
+}
+const topBar = title => `<header class="bar"><button class="round" aria-label="กลับหน้าหลัก" data-act="home">${icon('back')}</button>
+  <h1>${title}</h1><span style="width:44px"></span></header>`;
+const sectionTitle = (cat,n) => `<div class="sectionTitle"><h2>${categories[cat]}</h2><span class="bubble">${n}</span></div>`;
+const demoNote = () => example?'<div class="note amber line sampleBar"><b>ข้อมูลตัวอย่าง</b><button class="link" data-act="clear">ใช้รายการของฉัน</button></div>':'';
+function card(i) {
+  const s = schedule(i);
+  const art = artwork(i);
+  let label = '<span class="badge">ยังไม่กำหนด</span>';
+  if(s) {
+    const remaining = Math.min(100,Math.max(0,s.left/s.span*100));
+    label = `${s.left>0 ? 'เหลือ <strong>'+fmt(s.left)+'</strong> วัน' : statusText(s)}
+      <span class="track"><i style="width:${remaining}%"></i></span>
+      <span class="remind">${icon('bell',14)}${i.lead ? 'เตือนก่อน '+i.lead+' วัน' : 'เตือนวันหมด'}</span>`;
+  }
+  if(i.start>today()) label=`<span class="badge">รอเริ่มใช้</span><small>${dateLabel(i.start)}</small>`;
+  return `<button class="item ${s?.due?'urgent':''}" data-act="detail" data-id="${i.id}"
+      style="--soft:${art.soft};--accent:${art.accent}">
+    ${art.html}<span><b>${escapeText(i.name)}</b><small>${fmt(i.qty,4)} ${i.unit}</small></span>
+    <span class="status">${label}</span></button>`;
+}
+function home() {
+  const active = items.filter(i=>i.done==null).sort((a,b)=>(schedule(a)?.end??Infinity)-(schedule(b)?.end??Infinity));
+  const done = items.filter(i=>i.done!=null);
+  const due = active.filter(i=>schedule(i)?.due && +atTime(schedule(i).alert,timeOf(i))<=Date.now());
+  const unknown = active.filter(i=>!duration(i)).length;
+  const headline = due.length ? 'ถึงเวลาเตือน '+due.length+' รายการ'
+    : active.length ? active.length+' รายการ'+(unknown?' · ยังไม่กำหนด '+unknown:' · ยังไม่มีของใกล้หมด') : 'เพิ่มของชิ้นแรกได้ที่ปุ่ม +';
+  renderPage('home',`
+    <header class="bar"><div class="brand">${logo}Stockday</div>
+    <div class="row"><button class="round" data-act="alerts" aria-label="การแจ้งเตือน">${icon('bell')}${due.length?'<i class="dot"></i>':''}</button>
+    <button class="round user" aria-label="สรุปค่าใช้จ่ายและปริมาณ" data-act="stats">${icon('user',24)}</button></div></header>
+    <div class="hero"><div><h1>ของใช้ของฉัน</h1><p>${icon(due.length?'bell':'check',16)} ${headline}</p></div>${heroArt}</div>
+    ${due.length ? `<button data-act="alerts" class="note amber notice line"><span><b>ถึงเวลาตรวจของแล้ว</b>${escapeText(due[0].name)} · ${statusText(schedule(due[0]))}${due.length>1?' และอีก '+(due.length-1)+' รายการ':''}</span>${icon('arrow',17)}</button>` : ''}
+    ${example?demoNote():''}
+    ${!items.length?`<section class="panel intro"><h2>เริ่มบันทึกของใช้</h2>
+      <p class="muted">กรอกชื่อกับจำนวนวันที่ใช้ได้ หรือให้ระบบจำระยะเวลาจากวันที่คุณใช้หมด</p>
+      <button class="action primary" data-act="new">${icon('plus',20)} เพิ่มของชิ้นแรก</button>
+      <button class="link" data-act="samples">ลองดูตัวอย่างแชมพู เวย์ และข้าวโอ๊ต</button>
+    </section>`:''}
+    ${!items.length?'':categories.map((_,c)=>{
+      const rows=active.filter(i=>i.cat===c);
+      return `<section class="${c?'food':''}">${sectionTitle(c,rows.length)}
+        <div class="stack">${rows.map(card).join('') || '<div class="empty">ยังไม่มีรายการในหมวดนี้</div>'}</div></section>`;
+    }).join('')}
+    ${done.length?`<details class="panel" style="margin-top:20px" open><summary>ใช้หมดแล้ว (${done.length})</summary>
+      ${done.map(i=>`<button class="archive line" data-act="detail" data-id="${i.id}"><span>${escapeText(i.name)} · ${duration(i)} วัน</span><span class="badge">เริ่มรอบใหม่ ${icon('arrow',14)}</span></button>`).join('')}</details>`:''}
+    ${!example?`<button class="link testButton" data-act="test5">${icon('bell',17)} ทดสอบเตือนในอีก 5 นาที</button>`:''}
+    <div class="footer">บันทึกในเครื่อง · ส่งเตือนผ่านปฏิทินหรือ Reminders</div>
+    ${temporary?'<p class="muted" style="text-align:center">โหมดชั่วคราว · ข้อมูลอาจหายเมื่อปิดหน้าต่าง</p>':''}
+    <div class="dock"><button class="plus" aria-label="เพิ่มสิ่งของ" data-act="new">${icon('plus',35)}</button></div>`);
+}
+
+// Keep incomplete text such as "0." while typing, and parse it only for calculation.
+function decimalInput(id,value,placeholder) {
+  const text=value==null?'':value.toLocaleString('en-US',{useGrouping:false,maximumSignificantDigits:17});
+  return `<div class="decimalField">
+    <input id="${id}" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="32" required placeholder="${placeholder}" value="${escapeText(text)}">
+    <button type="button" data-decimal="${id}" aria-label="ใส่จุดทศนิยม${id==='rate'?'ในปริมาณที่ใช้ต่อวัน':'ในปริมาณต่อบรรจุภัณฑ์'}"><span aria-hidden="true">.</span>${id==='rate'?' จุดทศนิยม':''}</button>
+  </div>`;
+}
+function decimalValue(id){
+  const raw=get(id).value.trim().replace(/[๐-๙໐-໙]/g,ch=>String(ch.charCodeAt(0)%16)).replace(',','.');
+  if(!/^(?:[0-9]+(?:[.][0-9]+)?|[.][0-9]+)$/.test(raw))return NaN;
+  const parsed=Number(raw);
+  return parsed >= (id==='rate'?1e-9:0.0001) && parsed <= 1e8 ? parsed : NaN;
+}
+function insertPoint(field){
+  const text=field.value;
+  let start=field.selectionStart??text.length,end=field.selectionEnd??text.length;
+  if(document.activeElement!==field && start===end && start===0)start=end=text.length;
+  field.focus();
+  const sep=text.search(/[.,]/);
+  if(sep>=0 && (sep<start||sep>=end)){
+    field.setSelectionRange(sep+1,sep+1);
+    return;
+  }
+  field.setRangeText(start===0?'0.':'.',start,end,'end');
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+}
+// เพิ่ม แก้ไข และเริ่มรอบถัดไป
+const options = (values,selected) => values.map(v=>`<option ${v===selected?'selected':''}>${v}</option>`).join('');
+function editor(original,renew=false) {
+  const i = original ? {...original} : {
+    id:uid(),name:'',cat:0,qty:1,unit:'ขวด',pack:'ขวด',price:null,
+    start:today(),mode:'days',days:null,rate:null,lead:3,done:null,history:[]
+  };
+  if(renew) {
+    i.start=today();
+    i.done=null;
+    i.mode='unknown';
+    i.rate=i.days=null;
+  }
+  const title = renew?'เริ่มรอบใหม่':original?'แก้ไขสิ่งของ':'เพิ่มสิ่งของ';
+  renderPage('edit',topBar(title)+`
+    <form id="entry">
+      <section class="panel">
+        <label>ชื่อสิ่งของ<input id="name" required maxlength="60" placeholder="เช่น แชมพู" value="${escapeText(i.name)}" autocomplete="off"></label>
+        <div><span class="label">หมวดหมู่</span><div class="tabs" id="category">
+          ${categories.map((c,k)=>`<button type="button" data-cat="${k}" aria-pressed="${i.cat===k}">${icon(k?'cup':'bottle',19)} ${c}</button>`).join('')}
+        </div></div>
+        <div class="cols">
+          <label>บรรจุภัณฑ์<select id="pack">${options(packs,i.pack)}</select></label>
+          <label>ราคาต่อ<span id="priceUnit">${i.pack}</span> (กีบ)<input id="price" type="number" min="0" max="999999999999" inputmode="numeric" placeholder="ไม่บังคับ" value="${i.price??''}"></label>
+        </div>
+        <div><label for="qty">ปริมาณต่อ<span id="qtyUnit">${i.pack}</span></label>
+          <div class="join">${decimalInput('qty',i.qty,'เช่น 1.5')}
+          <select id="unit" aria-label="หน่วยปริมาณ">${options(units,i.unit)}</select></div>
+        </div>
+        <label>วันที่เริ่มใช้<input id="start" type="date" required min="1900-01-01" max="2200-12-31" value="${iso(i.start)}"></label>
+      </section>
+      <section class="panel">
+        <div><span class="label">คำนวณวันหมดจาก</span>
+          <div class="tabs" id="mode">
+            ${[['days','จำนวนวัน'],['rate','ใช้ต่อวัน'],['unknown','ยังไม่รู้']].map(([v,t])=>`<button type="button" data-mode="${v}" aria-pressed="${i.mode===v}">${t}</button>`).join('')}
+          </div>
+        </div>
+        <div id="suggestion" class="note" hidden></div>
+        <label id="daysBox">ใช้ได้นานกี่วัน<input type="number" id="days" min="1" max="36500" inputmode="numeric" value="${i.days??''}" placeholder="เช่น 30"></label>
+        <div id="rateBox"><label for="rate">ปริมาณที่ใช้ต่อวัน (<span id="rateUnit"></span>)</label>
+          ${decimalInput('rate',i.rate,'เช่น 0.5')}
+          <small>ใส่ได้ทั้ง 0.5 และ 0,5</small>
+        </div>
+        <p class="note amber" id="unknownBox">เมื่อใช้หมด ให้แตะชื่อของแล้วกด “ใช้หมดแล้ว” เพื่อเก็บระยะเวลาจริงไว้แนะนำในรอบหน้า รอบนี้ยังไม่มีวันเตือน</p>
+        <label id="leadBox">แจ้งเตือนล่วงหน้า (วัน)<input id="lead" type="number" min="0" max="36500" required inputmode="numeric" value="${i.lead}"></label>
+        <label id="clockBox">เวลาเตือนตามเวลาลาว<input id="clock" type="time" step="60" required value="${timeOf(i)}"></label>
+        <div id="preview" class="note" aria-live="polite"></div>
+      </section>
+      ${i.sample && !renew ? '<p class="muted">เมื่อบันทึก ระบบจะเก็บเฉพาะรายการนี้ไว้ในของใช้ของคุณ</p>':''}
+      <p id="error" role="alert" class="danger" hidden></p>
+      <button type="submit" class="action primary">${original&&!renew?'บันทึกการแก้ไข':renew?'เริ่มรอบใหม่':'เพิ่มสิ่งของ'}</button>
+    </form>`);
+  const f=get('entry');
+  const number=id=>id==='qty'||id==='rate'?decimalValue(id):get(id).valueAsNumber;
+  for(const button of f.querySelectorAll('[data-decimal]')){
+    button.onmousedown=e=>e.preventDefault();
+    button.onclick=()=>insertPoint(get(button.dataset.decimal));
+  }
+  function values() {
+    return {...i, name:get('name').value.trim(), price:get('price').value===''?null:number('price'),
+      pack:get('pack').value, qty:number('qty'), unit:get('unit').value, start:parseDay(get('start').value),
+      days:i.mode==='days'?number('days'):null, rate:i.mode==='rate'?number('rate'):null,
+      lead:i.mode==='unknown'?i.lead:number('lead'),time:get('clock').value||'08:00',
+      sequence:(i.sequence||0)+1,sample:false};
+  }
+  function refresh() {
+    get('error').hidden=true;
+    for(const id of ['qty','rate'])get(id).removeAttribute('aria-invalid');
+    f.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cat===i.cat));
+    f.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===i.mode));
+    for(const field of ['days','rate','lead']) {
+      const enabled = field==='lead' ? i.mode!=='unknown' : i.mode===field;
+      get(field+'Box').hidden=!enabled;
+      get(field).disabled=!enabled;
+      get(field).required=enabled;
+    }
+    get('unknownBox').hidden=i.mode!=='unknown';
+    get('clockBox').hidden=get('clock').disabled=i.mode==='unknown';
+    const v=values();
+    get('priceUnit').textContent=get('qtyUnit').textContent=v.pack;
+    get('rateUnit').textContent=v.unit;
+    const suggestion=estimate(i.history,v.qty,v.unit);
+    get('suggestion').hidden=!suggestion;
+    if(suggestion) {
+      get('suggestion').innerHTML=`จาก ${suggestion.rounds} รอบที่ผ่านมา ปริมาณนี้ใช้ได้ประมาณ ${fmt(suggestion.days)} วัน
+        <button class="link" type="button" id="useEstimate">ใช้อัตราเดิม ${fmt(suggestion.rate,9)} ${v.unit}/วัน</button>`;
+      get('useEstimate').onclick=()=>{
+        i.mode='rate';
+        get('rate').value=suggestion.rate.toLocaleString('en-US',{useGrouping:false,maximumSignificantDigits:17});
+        refresh();
+      };
+    }
+    const preview=get('preview');
+    preview.hidden=i.mode==='unknown';
+    const d=duration(v);
+    if(!d || d<=0 || d>36500 || !get('start').validity.valid || !Number.isFinite(v.start) || !(v.lead>=0) || !Number.isInteger(v.lead)) {
+      preview.textContent=d>36500?'กรุณาตรวจปริมาณ ระยะเวลาเกิน 36,500 วัน':'กรอกข้อมูลเพื่อดูวันหมดและวันเตือน';
+      return;
+    }
+    const s=schedule(v);
+    preview.innerHTML=`<b>คาดว่าจะหมด ${dateLabel(s.end)}</b>เตือน ${dateLabel(s.alert)} เวลา ${timeOf(v)} น.
+      ${v.lead>s.span?' · เตือนเร็วสุดในวันเริ่มใช้':''}
+      ${atTime(s.alert,timeOf(v))<=new Date()?'<br>เลยเวลาเตือนแล้ว เลือกเวลาใหม่เพื่อส่งออก':''}`;
+  }
+  get('category').onclick=e=>{
+    const b=e.target.closest('[data-cat]');
+    if(b) {i.cat=+b.dataset.cat;refresh();}
+  };
+  get('mode').onclick=e=>{
+    const b=e.target.closest('[data-mode]');
+    if(b) {i.mode=b.dataset.mode;refresh();}
+  };
+  let packBefore=i.pack;
+  get('pack').oninput=()=>{
+    if(get('unit').value===packBefore) get('unit').value=get('pack').value;
+    packBefore=get('pack').value;
+  };
+  f.oninput=refresh;
+
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const v=values();
+    function problem(text) {
+      get('error').textContent=text;
+      get('error').hidden=false;
+    }
+    if(!v.name) return problem('กรุณาระบุชื่อสิ่งของ');
+    for(const id of (v.mode==='rate'?['qty','rate']:['qty'])){
+      if(Number.isFinite(v[id]))continue;
+      const label=id==='rate'?'ปริมาณที่ใช้ต่อวัน':'ปริมาณต่อ'+v.pack;
+      const min=id==='rate'?'0.000000001':'0.0001';
+      get(id).setAttribute('aria-invalid','true');
+      get(id).focus();
+      return problem(label+' ต้องเป็นตัวเลขตั้งแต่ '+min+' ถึง 100000000 เช่น 0.5 หรือ 0,5');
+    }
+    if(duration(v)>36500) return problem('ระยะเวลาเกิน 36,500 วัน กรุณาตรวจปริมาณและหน่วย');
+    const duplicate=items.find(x=>!x.sample && x.id!==v.id && x.cat===v.cat && x.name.toLowerCase()===v.name.toLowerCase());
+    if(duplicate) {
+      modal('มีชื่อนี้ในหมวดแล้ว',`<p>ใช้รายการเดิมเพื่อเก็บประวัติไว้และป้องกันการนับซ้ำ หรือเปลี่ยนชื่อเพื่อแยกสินค้าอีกชนิด</p>
+        <button class="action primary" data-act="${duplicate.done==null?'edit':'renew'}" data-id="${duplicate.id}">${duplicate.done==null?'แก้ไขรายการเดิม':'เริ่มรอบใหม่จากประวัติ'}</button>
+        <button class="action" data-act="close">กลับไปเปลี่ยนชื่อ</button>`);
+      return;
+    }
+    if(!await change(v))return;
+    home();
+    const event=eventFor(v);
+    if(event&&+event.when>Date.now()){
+      transfer([event],temporary?'เก็บชั่วคราวในหน้านี้':'บันทึกรายการแล้ว',!!original&&!original.sample&&!renew);
+      return;
+    }
+    if(temporary){toast('ข้อมูลอาจหายเมื่อปิดไฟล์');return;}
+    if(!event){toast('บันทึกแล้ว · กด “ใช้หมดแล้ว” เมื่อทราบระยะเวลา');return;}
+    toast(schedule(v)?.due?'ถึงเวลาเตือนแล้ว · '+v.name:'บันทึก '+v.name+' แล้ว');
+  };
+  refresh();
+}
+function details(i) {
+  const s=schedule(i), done=i.done!=null;
+  const lines=[
+    ['ปริมาณต่อ'+i.pack,fmt(i.qty,4)+' '+i.unit],
+    ['ราคาต่อ'+i.pack,i.price===null?'ยังไม่ระบุ':money(i.price)+' กีบ'],
+    ['เริ่มใช้',dateLabel(i.start)],
+    ...(done ? [['ใช้หมดเมื่อ',dateLabel(i.done)],['ใช้จริง',duration(i)+' วัน']] :
+      s ? [[i.mode==='rate'?'ใช้ต่อวัน':'ใช้ได้นาน',i.mode==='rate'?fmt(i.rate,9)+' '+i.unit:i.days+' วัน'],
+        ['คาดว่าจะหมด',dateLabel(s.end)],['เตือนวันที่',dateLabel(s.alert)+' · '+timeOf(i)+' น.']] : [['วันหมด','ยังไม่กำหนด']])
+  ];
+  modal(i.name,`<div class="row"><span class="badge">${categories[i.cat]}</span>${i.sample?'<span class="badge">ตัวอย่าง</span>':''}</div>
+    <dl>${lines.map(([k,v])=>`<div class="line"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    ${i.history.length?`<details><summary>ประวัติการใช้จริง · ${i.history.length} รอบ</summary>
+      ${i.history.slice().reverse().map(h=>`<p>${dateLabel(h.start)} – ${dateLabel(h.done)}<br>${fmt(h.qty,4)} ${h.unit} · ${h.days} วัน</p>`).join('')}</details>`:''}
+    ${calendarLink(i)}
+    ${done?`<button class="action primary" data-act="renew" data-id="${i.id}">เริ่มรอบใหม่</button>
+      <button class="action" data-act="undo" data-id="${i.id}">ยกเลิกการใช้หมด</button>`:
+      `<button class="action primary" data-act="finish" data-id="${i.id}" ${i.start>today()?'disabled':''}>${icon('check')} ใช้หมดแล้ว</button>
+      <button class="action" data-act="edit" data-id="${i.id}">แก้ไข</button>`}
+    <button class="danger" data-act="delete" data-id="${i.id}">ลบรายการ</button>`);
+}
+function finish(i) {
+  modal('ใช้หมดแล้ว',`<form id="finishForm"><label>วันที่ใช้ ${escapeText(i.name)} หมด
+    <input id="endDate" type="date" required min="${iso(i.start)}" max="${iso(today())}" value="${iso(today())}"></label>
+    <div class="note"><b id="actual"></b>ระบบนับทั้งวันเริ่มและวันสุดท้าย หากตั้งเตือนใน iPhone ไว้ อย่าลืมลบรายการเตือนเดิมด้วย</div>
+    <button class="action primary" type="submit">ยืนยันว่าใช้หมดแล้ว</button></form>`);
+  const end=get('endDate');
+  end.oninput=()=>get('actual').textContent=end.validity.valid?'ใช้จริง '+(parseDay(end.value)-i.start+1)+' วัน':'ตรวจสอบวันที่ใช้หมด';
+  end.oninput();
+  get('finishForm').onsubmit=async e=>{
+    e.preventDefault();
+    const done=parseDay(end.value);
+    const updated={...i,done,history:[...i.history,{start:i.start,done,qty:i.qty,unit:i.unit,days:done-i.start+1}]};
+    if(!await change(updated))return;
+    home(); details(findItem(i.id));
+  };
+}
+
+// ประมาณการต่อเนื่อง 31/366 วัน ไม่ผูกกับเดือนที่ซื้อ
+function stats() {
+  const cash=n=>n===null?'—':money(n);
+  function reportRow(i) {
+    const cell=period=>{
+      const value=forecast(i,period);
+      if(!value) return '<td>—<small>รอข้อมูล</small></td>';
+      return `<td>${quantityLabel(value.count)} ${i.pack}<small>${value.cost===null?'ไม่ระบุราคา':cash(value.cost)+' กีบ'}</small></td>`;
+    };
+    return `<tr><td><button data-act="detail" data-id="${i.id}">${escapeText(i.name)}</button>
+      <small>${duration(i)?fmt(duration(i),4)+' วัน/'+i.pack:'ยังไม่กำหนด'}${i.done!=null?' · ใช้จริง':''}</small></td>${cell(31)}${cell(366)}</tr>`;
+  }
+  function section(cat) {
+    const rows=items.filter(i=>i.cat===cat);
+    const missing=rows.filter(i=>!duration(i) || i.price===null);
+    const month=totals(rows,31),year=totals(rows,366);
+    return `<section class="${cat?'food':''}">${sectionTitle(cat,rows.length)}
+      ${!rows.length?'<p class="empty">ยังไม่มีรายการ</p>':`
+        <div class="cols summary">
+          <div><span>ต่อเดือน · 31 วัน</span><strong>${cash(month)}</strong><span>กีบ</span></div>
+          <div><span>ต่อปี · 366 วัน</span><strong>${cash(year)}</strong><span>กีบ</span></div>
+        </div>
+        <div class="panel report"><table aria-label="ปริมาณและค่าใช้จ่าย${categories[cat]}">
+        <thead><tr><th>สิ่งของ</th><th>ต่อเดือน</th><th>ต่อปี</th></tr></thead>
+        <tbody>${rows.map(reportRow).join('')}</tbody></table></div>
+        ${missing.length?`<p class="muted" style="margin-top:9px">ยอดเงินยังไม่รวม ${missing.map(i=>escapeText(i.name)).join(' และ ')} เพราะยังไม่มีระยะเวลาหรือราคา</p>`:''}`}
+      </section>`;
+  }
+  renderPage('stats',topBar('สรุปการใช้งาน')+`
+    ${demoNote()}<p class="muted" style="margin-top:12px">ประมาณการค่าใช้จ่ายและปริมาณ หากใช้ในอัตราเดิมทุกวัน</p>
+    ${section(0)}${section(1)}
+    <details style="margin-top:18px" class="panel"><summary>วิธีคำนวณ</summary>
+      <p>จำนวนที่ใช้ = 31 หรือ 366 วัน ÷ จำนวนวันที่ใช้ได้ต่อบรรจุภัณฑ์</p>
+      <p>ค่าใช้จ่าย = จำนวนที่ใช้ × ราคาต่อบรรจุภัณฑ์ คำนวณจากค่าจริงก่อนปัดเศษ เศษขวดหมายถึงส่วนที่ใช้ไป</p>
+      <p>ถ้าระบุปริมาณต่อวัน ระบบใช้ปริมาณทั้งหมด ÷ ปริมาณที่ใช้ต่อวัน ระยะเวลาแบบมีเศษจะปัดขึ้นเฉพาะตอนหาวันหมด</p>
+      <p>สินค้าที่ใช้หมดแล้วยังคงอยู่ในประมาณการโดยใช้ระยะเวลาจริงของรอบล่าสุด เมื่อเริ่มรอบใหม่จะนับเฉพาะรอบใหม่</p>
+    </details>`);
+}
+function alerts() {
+  const tracked=items.filter(i=>i.done==null && schedule(i)).sort((a,b)=>schedule(a).alert-schedule(b).alert);
+  const count=tracked.filter(i=>+atTime(schedule(i).alert,timeOf(i))<=Date.now()).length;
+  modal('การแจ้งเตือน',`
+    ${example?'<p class="muted">รายการตัวอย่างใช้ลองดูข้อความเท่านั้น ระบบไม่ส่งแจ้งเตือนจริงสำหรับตัวอย่าง</p>':''}
+    <div class="note ${count?'amber':''}">${count?'ถึงกำหนดเตือน '+count+' รายการ':'วันนี้ยังไม่มีรายการที่ถึงวันเตือน'}</div>
+    <div class="stack">${tracked.map(i=>{
+      const s=schedule(i);
+      return `<button class="archive line" data-act="${i.sample?'test':+eventFor(i).when>Date.now()?'send':'detail'}" data-id="${i.id}"><span><b>${escapeText(i.name)}</b>
+      <small style="display:block">${s.due&&+atTime(s.alert,timeOf(i))<=Date.now()?statusText(s):'เตือน '+dateLabel(s.alert)+' · '+timeOf(i)}</small></span>
+      <span class="badge">${icon('bell',15)} ${i.sample?'ลองเตือน':+eventFor(i).when>Date.now()?'ส่งออก':'ดูรายการ'}</span></button>`;
+    }).join('') || '<p>เพิ่มรายการที่กำหนดระยะเวลาไว้เพื่อลองแจ้งเตือน</p>'}</div>
+    ${pushPanel()}`);
+}
+function simulate(i) {
+  const s=schedule(i);
+  const at=schedule(i,s.alert);
+  modal('ตัวอย่างวันแจ้งเตือน',`
+    <p class="muted">จำลองวันที่ ${dateLabel(at.alert)} · ไม่มีการเปลี่ยนข้อมูล</p>
+    <div class="note amber"><div class="row">${icon('bell',19)} <b>Stockday</b></div>
+      <h3 style="margin-top:10px">${escapeText(i.name)}${at.left?'ใกล้หมดแล้ว':'คาดว่าจะหมดวันนี้'}</h3>
+      ${at.left?'เหลืออีก '+at.left+' วัน · ':''}คาดว่าจะหมด ${dateLabel(at.end)}</div>
+    <button class="action primary" data-act="detail" data-id="${i.id}">ดูรายการ</button>
+    <button class="link" data-act="alerts">กลับไปที่การแจ้งเตือน</button>`);
+}
+function confirmDelete(i) {
+  modal(i?'ลบรายการนี้หรือไม่':'ลบข้อมูลตัวอย่างหรือไม่',`
+    <p>${i?'จะลบ '+escapeText(i.name)+' และประวัติทุกรอบ การเตือนที่ส่งไปยัง iPhone ต้องลบแยกต่างหาก':'รายการที่คุณเพิ่มหรือแก้ไขเองจะยังอยู่'}</p>
+    <button class="action danger" id="remove">ยืนยันการลบ</button><button data-act="close" class="action">ยกเลิก</button>`);
+  get('remove').onclick=async ()=>{
+    if(!await change(i,true))return;
+    view==='stats'?stats():home();
+    toast('ลบข้อมูลแล้ว');
+  };
+}
+document.addEventListener('click',async e=>{
+  if(busy)return;
+  const b=e.target.closest('button[data-act]');
+  if(!b) return;
+  const i=findItem(b.dataset.id);
+  switch(b.dataset.act) {
+    case 'close': sheet.close(); break;
+    case 'home': home(); break;
+    case 'stats': stats(); break;
+    case 'alerts': alerts(); break;
+    case 'test': simulate(i); break;
+    case 'test5': transfer([testEvent()],'ทดสอบในอีก 5 นาที'); break;
+    case 'send': transfer([eventFor(i)]); break;
+    case 'allCal': transfer(futureItems(),'ปฏิทินรวม'); break;
+    case 'shareCal': await shareCalendar(); break;
+    case 'new': editor(); break;
+    case 'edit': editor(i); break;
+    case 'renew': editor(i,true); break;
+    case 'detail': details(i); break;
+    case 'finish': finish(i); break;
+    case 'undo': if(await change({...i,done:null,history:i.history.slice(0,-1)}))home(); break;
+    case 'delete': confirmDelete(i); break;
+    case 'clear': if(example){items=[];example=false;try{localStorage.setItem('stockday.hideExamples','1');}catch{}home();}break;
+    case 'samples': if(items.length)break;items=sampleItems();example=true;home();break;
+
+    case 'device': useDevice();break;
+    case 'reload': await loadShelf();break;
+  }
+});
+// ตรวจวันเมื่อกลับมาเปิดและระหว่างใช้งาน โดยไม่รีเซ็ตฟอร์มที่กำลังกรอก
+// ถึงวันคาดว่าหมด ให้เริ่มรอบใหม่เอง (ไม่บันทึกลงประวัติใช้จริง เพราะเป็นวันประมาณ)
+function autoRenew() {
+  const names=[];
+  items=items.map(i=>{
+    if(i.sample || i.done!=null) return i;
+    const x=schedule(i);
+    if(!x || !(x.span>0) || x.left>0) return i;
+    names.push(i.name);
+    return {...i, start:i.start+Math.floor((today()-i.start)/x.span)*x.span, sequence:(i.sequence||0)+1};
+  });
+  if(names.length) {
+    try{localStorage.setItem(storeName,JSON.stringify(items));}catch{temporary=true;}
+    setTimeout(()=>toast('เริ่มรอบใหม่แล้ว: '+names.join(', ')+' · อย่าลืมส่งไป Reminders'),300);
+  }
+}
+function checkDay() {
+  if(sheet.open || view!=='home')return;
+  const minute=Math.floor(Date.now()/60000);
+  if(minute===lastMinute)return;
+  const crossed=items.some(i=>{const x=eventFor(i);return x && +x.when>lastMinute*60000 && +x.when<=Date.now();});
+  lastMinute=minute;
+  if(!crossed&&lastDay===today())return;
+  lastDay=today();
+  autoRenew();
+  const y=window.scrollY;
+  home();
+  window.scrollTo(0,y);
+  const due=items.filter(i=>schedule(i)?.due);
+  if(due.length) toast('ถึงเวลาเตือน '+due.length+' รายการ');
+}
+document.addEventListener('visibilitychange',checkDay);
+window.addEventListener('pageshow',checkDay);
+sheet.addEventListener('close',checkDay);
+setInterval(checkDay,15000);
+sheet.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
+loadShelf();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
